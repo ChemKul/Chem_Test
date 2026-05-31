@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Тесты по химии{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <h1 class="text-center mb-4">Тесты по химии</h1>
+
+        {% if tests %}
+        <div class="list-group mb-4">
+            {% for test in tests %}
+            <a href="{% url 'test_detail' test.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ test.title }}</h5>
+                    <small>{{ test.time_limit }} мин</small>
+                </div>
+                <p class="mb-1">{{ test.description }}</p>
+                <small>Вопросов: {{ test.question_set.count }}</small>
+            </a>
+            {% endfor %}
+        </div>
+
+        {# Пагинация #}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if tests.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1" aria-label="First">
+                        <span aria-hidden="true">&laquo;&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ tests.previous_page_number }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in tests.paginator.page_range %}
+                    {% if tests.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if tests.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ tests.next_page_number }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ tests.paginator.num_pages }}" aria-label="Last">
+                        <span aria-hidden="true">&raquo;&raquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        {% else %}
+        <p class="text-center">Тесты пока не добавлены</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
